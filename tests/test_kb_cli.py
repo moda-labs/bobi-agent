@@ -141,6 +141,25 @@ class TestRecallMemory:
         assert result.exit_code == 0
         assert "No cold memory index yet" in result.output
 
+    def test_recall_memory_missing_kb_extra_is_unavailable(
+        self, runner, setup_project_root, monkeypatch
+    ):
+        runner.invoke(main, ["agent", "test", "kb", "create", "long_term_memory"])
+
+        def missing_sqlite_vec(self, *args, **kwargs):
+            raise ImportError(
+                "Knowledge base requires sqlite-vec. "
+                "Install with: pip install 'bobi[kb]'"
+            )
+
+        from bobi.kb.store import KBStore
+        monkeypatch.setattr(KBStore, "search", missing_sqlite_vec)
+        result = runner.invoke(main, ["agent", "test", "recall-memory", "anything"])
+
+        assert result.exit_code == 0
+        assert "Cold memory recall is unavailable" in result.output
+        assert "bobi[kb]" in result.output
+
     def test_recall_memory_rejects_negative_limit(self, runner, setup_project_root):
         result = runner.invoke(
             main,

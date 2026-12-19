@@ -4793,7 +4793,13 @@ def recall_memory(query, limit):
         click.echo("No cold memory index yet.")
         return
 
-    results = store.search(query, limit=limit, embed_fn=embed)
+    try:
+        results = store.search(query, limit=limit, embed_fn=embed)
+    except ImportError as exc:
+        # recall-memory is a core command, but the kb extra is optional.
+        # Degrade with a clear message instead of a traceback.
+        click.echo(f"Cold memory recall is unavailable: {exc}")
+        return
     if not results:
         click.echo("No memory matches.")
         return
