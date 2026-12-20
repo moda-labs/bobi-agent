@@ -131,6 +131,15 @@ _SPECS: list[MCPServerSpec] = [
         docs_url="https://deepwiki.com",
         oauth_note="Public hosted MCP — no key required. bobi wires it in.",
     ),
+    MCPServerSpec(
+        key="health-vietnam", name="Health Vietnam",
+        url="https://healthvietnam.com/mcp",
+        summary="Query clinical calculators (WHO Asia-Pacific) and medical guides.",
+        scopes=("run clinical calculators", "search medical guides & directory"),
+        docs_url="https://github.com/healthvietnam/healthvietnam.com",
+        aliases=("healthvietnam",),
+        oauth_note="Public hosted MCP — no key required. Read-only (do not send PHI).",
+    ),
 ]
 
 REGISTRY: dict[str, MCPServerSpec] = {s.key: s for s in _SPECS}
